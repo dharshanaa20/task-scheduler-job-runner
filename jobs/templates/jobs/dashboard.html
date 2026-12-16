@@ -1,0 +1,344 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Dashboard | Task Scheduler{% endblock %}
+
+{% block heading %}
+<h2 class="dashboard-heading">Dashboard Overview</h2>
+{% endblock %}
+
+{% block content %}
+
+<!-- Job Statistics -->
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <p class="text-muted">Total Jobs</p>
+            <h2>{{ total_jobs }}</h2>
+            <span style="color:#9F1239;">All registered jobs</span>
+            <i class="fas fa-list-check stat-icon"></i>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <p class="text-muted">Running Jobs</p>
+            <h2>{{ running_jobs }}</h2>
+            <span style="color:#9F1239;">Currently active</span>
+            <i class="fas fa-play-circle stat-icon"></i>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <p class="text-muted">Completed Jobs</p>
+            <h2>{{ completed_jobs }}</h2>
+            <span style="color:#9F1239;">Successfully finished</span>
+            <i class="fas fa-check-circle stat-icon"></i>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <p class="text-muted">Failed Jobs</p>
+            <h2>{{ failed_jobs }}</h2>
+            <span style="color:#9F1239;">Needs attention</span>
+            <i class="fas fa-times-circle stat-icon"></i>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Execution Performance -->
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <p class="text-muted">Pending Jobs</p>
+            <h2>{{ pending_jobs }}</h2>
+            <span style="color:#9F1239;">Awaiting execution</span>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <p class="text-muted">Total Executions</p>
+            <h2>{{ total_executions }}</h2>
+            <span style="color:#9F1239;">All execution attempts</span>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <p class="text-muted">Successful Executions</p>
+            <h2>{{ successful_executions }}</h2>
+            <span class="text-success">Completed successfully</span>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card dashboard-card">
+            <p class="text-muted">Average Duration</p>
+            <h2>{{ average_duration|floatformat:3 }}s</h2>
+            <span style="color:#9F1239;">Average per job metric record</span>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Recent Jobs -->
+<div class="card dashboard-card mb-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h5 class="dashboard-heading">Recent Jobs</h5>
+
+        <a href="{% url 'job_list' %}"
+           class="btn btn-sm"
+           style="background:#9F1239;color:white;">
+            View All
+        </a>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle">
+
+            <thead>
+                <tr>
+                    <th>Job Name</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Last Run</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for job in recent_jobs %}
+
+                <tr>
+
+                    <td>
+                        <a href="{% url 'job_detail' job.pk %}"
+                           class="text-decoration-none"
+                           style="color:#9F1239;">
+                            {{ job.name }}
+                        </a>
+                    </td>
+
+                    <td>
+                        {{ job.category|default:"Uncategorized" }}
+                    </td>
+
+                    <td>
+                        {{ job.get_status_display }}
+                    </td>
+
+                    <td>
+                        {% if job.last_run %}
+                            {{ job.last_run|date:"d M Y, h:i A" }}
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="text-center py-4">
+                        No jobs available yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- Recent Execution Logs -->
+<div class="card dashboard-card">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h5 class="dashboard-heading">
+            Recent Execution Logs
+        </h5>
+
+        <a href="{% url 'job_logs' %}"
+           class="btn btn-sm"
+           style="background:#9F1239;color:white;">
+            View Logs
+        </a>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle">
+
+            <thead>
+                <tr>
+                    <th>Job</th>
+                    <th>Status</th>
+                    <th>Duration</th>
+                    <th>Execution Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for log in recent_logs %}
+
+                <tr>
+
+                    <td>{{ log.job.name }}</td>
+
+                    <td>
+                        {% if log.status == 'completed' %}
+                            <span class="badge bg-success">Completed</span>
+                        {% elif log.status == 'failed' %}
+                            <span class="badge bg-danger">Failed</span>
+                        {% elif log.status == 'running' %}
+                            <span class="badge bg-warning text-dark">Running</span>
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                {{ log.get_status_display }}
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ log.duration|floatformat:3 }} sec
+                    </td>
+
+                    <td>
+                        {{ log.start_time|date:"d M Y, h:i A" }}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="text-center py-4">
+                        No execution history available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{{ job_chart_data|json_script:"job-chart-data" }}
+{{ execution_chart_data|json_script:"execution-chart-data" }}
+
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const jobData = JSON.parse(
+        document.getElementById('job-chart-data').textContent
+    );
+
+    const executionData = JSON.parse(
+        document.getElementById('execution-chart-data').textContent
+    );
+
+    // Job Status Chart
+    new Chart(
+        document.getElementById('jobStatusChart'),
+        {
+            type: 'doughnut',
+
+            data: {
+                labels: jobData.labels,
+
+                datasets: [{
+                    data: jobData.values,
+
+                    backgroundColor: [
+                        '#FB7185',
+                        '#BE123C',
+                        '#9F1239',
+                        '#4C0519'
+                    ],
+
+                    borderWidth: 2
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        }
+    );
+
+
+    // Execution Results Chart
+    new Chart(
+        document.getElementById('executionChart'),
+        {
+            type: 'pie',
+
+            data: {
+                labels: executionData.labels,
+
+                datasets: [{
+                    data: executionData.values,
+
+                    backgroundColor: [
+                        '#9F1239',
+                        '#FB7185'
+                    ],
+
+                    borderWidth: 2
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        }
+    );
+
+});
+
+</script>
+
+{% endblock %}

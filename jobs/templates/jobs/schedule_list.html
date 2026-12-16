@@ -1,0 +1,113 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Job Schedule | TaskFlow{% endblock %}
+
+{% block heading %}
+    <h2>Job Schedule</h2>
+{% endblock %}
+
+{% block content %}
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Total Schedules</h6>
+            <h2>{{ total_schedules }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Upcoming Schedules</h6>
+            <h2>{{ upcoming_schedules }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Executed Schedules</h6>
+            <h2>{{ executed_schedules }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">Scheduled Jobs</h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Job Name</th>
+                        <th>Scheduled Time</th>
+                        <th>Status</th>
+                        <th>Executed At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for schedule in schedules %}
+
+                    <tr>
+
+                        <td>{{ schedule.job.name }}</td>
+
+                        <td>{{ schedule.scheduled_time|date:"d M Y, h:i A" }}</td>
+
+                        <td>
+                            {% if schedule.is_executed %}
+                                <span class="badge bg-success">Executed</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Upcoming</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if schedule.executed_at %}
+                                {{ schedule.executed_at|date:"d M Y, h:i A" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'job_detail' schedule.job.id %}"
+                               class="btn btn-sm btn-outline-secondary">
+                                View Job
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No schedules available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

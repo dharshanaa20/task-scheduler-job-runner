@@ -1,0 +1,144 @@
+{% extends 'jobs/base.html' %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <a href="{% url 'job_list' %}"
+           class="text-decoration-none"
+           style="color:#9F1239;">
+            ← Back to Jobs
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header text-white p-4"
+             style="background-color:#4C0519;">
+
+            <h3 class="fw-bold mb-1">{{ job.name }}</h3>
+
+            <p class="mb-0">
+                {{ job.description|default:"No description available." }}
+            </p>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3" style="color:#9F1239;">
+                Job Information
+            </h5>
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <strong>Category</strong>
+                    <p>
+                        {% if job.category %}
+                            {{ job.category.name }}
+                        {% else %}
+                            Uncategorized
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Status</strong>
+                    <p>{{ job.get_status_display }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Frequency</strong>
+                    <p>{{ job.get_frequency_display }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Created By</strong>
+                    <p>{{ job.created_by }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Schedule Time</strong>
+                    <p>
+                        {% if job.schedule_time %}
+                            {{ job.schedule_time|date:"d M Y, h:i A" }}
+                        {% else %}
+                            Not specified
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Next Run</strong>
+                    <p>
+                        {% if job.next_run %}
+                            {{ job.next_run|date:"d M Y, h:i A" }}
+                        {% else %}
+                            Not scheduled
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Maximum Retries</strong>
+                    <p>{{ job.max_retries }}</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Timeout</strong>
+                    <p>{{ job.timeout }} seconds</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Last Run</strong>
+                    <p>
+                        {% if job.last_run %}
+                            {{ job.last_run|date:"d M Y, h:i A" }}
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Created At</strong>
+                    <p>{{ job.created_at|date:"d M Y, h:i A" }}</p>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h5 class="fw-bold mb-3" style="color:#9F1239;">
+                Command
+            </h5>
+
+            <pre class="p-3 rounded"
+                 style="background:#FFF1F2; color:#4C0519;">{{ job.command }}</pre>
+        <div class="mt-4">
+
+    <a href="{% url 'job_edit' job.pk %}"
+       class="btn btn-primary">
+        Edit Job
+    </a>
+
+    <a href="{% url 'job_delete' job.pk %}"
+       class="btn btn-danger ms-2">
+        Delete Job
+    </a>
+
+    <a href="{% url 'job_list' %}"
+       class="btn btn-outline-secondary ms-2">
+        Back to Jobs
+    </a>
+
+</div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

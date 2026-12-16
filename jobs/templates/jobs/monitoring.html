@@ -1,0 +1,263 @@
+{% extends 'jobs/base.html' %}
+
+{% block title %}Monitoring | TaskFlow{% endblock %}
+
+{% block heading %}
+    <h2>System Monitoring</h2>
+{% endblock %}
+
+{% block content %}
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Total Jobs</h6>
+            <h2>{{ total_jobs }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Running Jobs</h6>
+            <h2>{{ running_jobs }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Completed Jobs</h6>
+            <h2>{{ completed_jobs }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Failed Jobs</h6>
+            <h2>{{ failed_jobs }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Total Executions</h6>
+            <h3>{{ total_executions }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Successful Executions</h6>
+            <h3>{{ successful_executions }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Failed Executions</h6>
+            <h3>{{ failed_executions }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-3">
+            <h6 class="text-muted">Average Duration</h6>
+            <h3>{{ average_duration|floatformat:2 }} sec</h3>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-6">
+
+        <div class="card shadow-sm border-0 p-3">
+
+            <h5 class="mb-3">Job Status Overview</h5>
+
+            <canvas id="jobChart"></canvas>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-6">
+
+        <div class="card shadow-sm border-0 p-3">
+
+            <h5 class="mb-3">Execution Results</h5>
+
+            <canvas id="executionChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">Job Performance Metrics</h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Job</th>
+                        <th>Total Runs</th>
+                        <th>Successful</th>
+                        <th>Failed</th>
+                        <th>Average Duration</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for metric in metrics %}
+
+                    <tr>
+                        <td>{{ metric.job.name }}</td>
+                        <td>{{ metric.total_runs }}</td>
+                        <td>{{ metric.successful_runs }}</td>
+                        <td>{{ metric.failed_runs }}</td>
+                        <td>{{ metric.average_duration|floatformat:2 }} sec</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No performance metrics available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">Recent Execution Logs</h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Job</th>
+                        <th>Status</th>
+                        <th>Duration</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for log in recent_logs %}
+
+                    <tr>
+                        <td>{{ log.job.name }}</td>
+                        <td>{{ log.status|title }}</td>
+                        <td>{{ log.duration|floatformat:2 }} sec</td>
+                        <td>{{ log.created_at|date:"d M Y, h:i A" }}</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            No execution logs available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <a href="{% url 'job_logs' %}" class="btn btn-outline-secondary">
+            View All Logs
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const jobData = JSON.parse('{{ job_chart_data|escapejs }}');
+
+const executionData = JSON.parse('{{ execution_chart_data|escapejs }}');
+
+new Chart(document.getElementById('jobChart'), {
+    type: 'doughnut',
+    data: {
+        labels: jobData.labels,
+        datasets: [{
+            data: jobData.values,
+            backgroundColor: [
+                '#FB7185',
+                '#BE123C',
+                '#9F1239',
+                '#4C0519'
+            ]
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+
+new Chart(document.getElementById('executionChart'), {
+    type: 'pie',
+    data: {
+        labels: executionData.labels,
+        datasets: [{
+            data: executionData.values,
+            backgroundColor: [
+                '#9F1239',
+                '#FB7185'
+            ]
+        }]
+    },
+    options: {
+        responsive: true
+    }
+});
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environment
+venv/
+env/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Django
+*.log
+local_settings.py
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+db.sqlite3
+*.sqlite3-journal
+
+
+# Private local credentials
+local_secrets.json
+
+# Original database backup containing private records
+submission/scheduler_db_backup.sql
